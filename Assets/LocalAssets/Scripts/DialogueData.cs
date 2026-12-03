@@ -11,15 +11,27 @@ public class DialogueChoice
     [Header("Tirada de habilidad (opcional)")]
     public bool isSkillCheck;
 
-    [Range(0, 100)]
-    [Tooltip("Probabilidad de acierto en %")]
-    public float successChance = 50f;
+    [Tooltip("Qué aptitud modifica esta tirada")]
+    public Skill skill = Skill.None;
+
+    [Tooltip("Fácil = 75%, Normal = 50%, Difícil = 25%")]
+    public Difficulty difficulty = Difficulty.Normal;
 
     [Tooltip("Línea (Element) si aciertas")]
     public int successLineIndex = -1;
 
     [Tooltip("Línea (Element) si fallas")]
     public int failLineIndex = -1;
+
+    [Header("Bonificador (+15%) en la siguiente tirada de...")]
+    public bool socialBonus;
+    public bool physicalBonus;
+    public bool knowledgeBonus;
+
+    [Header("Penalizador (-15%) en la siguiente tirada de...")]
+    public bool socialPenalty;
+    public bool physicalPenalty;
+    public bool knowledgePenalty;
 }
 
 [System.Serializable]

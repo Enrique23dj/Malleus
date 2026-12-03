@@ -23,15 +23,29 @@ MonoBehaviour:
     - text: Si
       nextLineIndex: 1
       isSkillCheck: 0
-      successChance: 0
+      skill: 0
+      difficulty: 1
       successLineIndex: 0
       failLineIndex: 0
+      socialBonus: 0
+      physicalBonus: 0
+      knowledgeBonus: 0
+      socialPenalty: 0
+      physicalPenalty: 0
+      knowledgePenalty: 0
     - text: (Mentir) No
       nextLineIndex: 0
       isSkillCheck: 1
-      successChance: 50
+      skill: 1
+      difficulty: 1
       successLineIndex: 2
       failLineIndex: 3
+      socialBonus: 0
+      physicalBonus: 0
+      knowledgeBonus: 0
+      socialPenalty: 0
+      physicalPenalty: 0
+      knowledgePenalty: 0
     endsDialogue: 0
   - name: Ciri (1) (Dices la verdad)
     editorNote: Dices la verdad

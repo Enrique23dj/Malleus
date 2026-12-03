@@ -2,6 +2,15 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
+[System.Serializable]
+public class SkillIconSet
+{
+    [Tooltip("Orden: Social, Physical, Knowledge")]
+    public Sprite[] normal = new Sprite[3];
+    public Sprite[] bonus = new Sprite[3];
+    public Sprite[] penalty = new Sprite[3];
+}
+
 public class DialogueManager : MonoBehaviour
 {
     [Header("Interfaz")]
@@ -10,13 +19,23 @@ public class DialogueManager : MonoBehaviour
     [SerializeField] private TMP_Text nameText;
     [SerializeField] private TMP_Text bodyText;
     [SerializeField] private Button continueButton;
-    [SerializeField] private Button[] choiceButtons; // arrastra aquí los 2 botones
+    [SerializeField] private Button[] choiceButtons;
+
+    [Header("Iconos de aptitud")]
+    [Tooltip("Un Image por cada botón de opción, en el mismo orden que Choice Buttons")]
+    [SerializeField] private Image[] choiceIcons;
+    [SerializeField] private SkillIconSet skillIcons;
 
     [Header("Pruebas")]
     [SerializeField] private DialogueData testDialogue;
 
     private DialogueData current;
     private int index;
+
+    private void Awake()
+    {
+        SkillModifiers.ResetAll();
+    }
 
     public void StartTestDialogue()
     {
@@ -51,19 +70,32 @@ public class DialogueManager : MonoBehaviour
 
         if (choice.isSkillCheck)
         {
-            int roll = Random.Range(0, 100); // entero de 0 a 99
-            bool success = roll > choice.successChance;
+            float baseChance = SkillRules.GetBaseChance(choice.difficulty);
+            float pending = SkillModifiers.Consume(choice.skill);
+            float chance = Mathf.Clamp(baseChance + pending, 0f, 100f);
+
+            float roll = Random.Range(0f, 100f);
+            bool success = roll < chance;
             target = success ? choice.successLineIndex : choice.failLineIndex;
 
-            Debug.Log($"Tirada: {roll} contra {choice.successChance} → {(success ? "ACIERTO" : "FALLO")}");
+            Debug.Log($"Tirada ({choice.skill}, {choice.difficulty}): base {baseChance} + modificador {pending} = {chance}%. Sale {roll:F1} → {(success ? "ACIERTO" : "FALLO")}");
         }
         else
         {
             target = choice.nextLineIndex;
         }
 
-        // -1 significa "la siguiente línea"
+        ApplyModifier(Skill.Social, choice.socialBonus, choice.socialPenalty);
+        ApplyModifier(Skill.Physical, choice.physicalBonus, choice.physicalPenalty);
+        ApplyModifier(Skill.Knowledge, choice.knowledgeBonus, choice.knowledgePenalty);
+
         GoToLine(target < 0 ? index + 1 : target);
+    }
+
+    private void ApplyModifier(Skill skill, bool bonus, bool penalty)
+    {
+        if (bonus) SkillModifiers.Add(skill, SkillRules.ModifierAmount);
+        if (penalty) SkillModifiers.Add(skill, -SkillRules.ModifierAmount);
     }
 
     private void GoToLine(int newIndex)
@@ -90,7 +122,6 @@ public class DialogueManager : MonoBehaviour
 
         bool showChoices = line.hasChoices && line.choices != null && line.choices.Length > 0;
 
-        // Continuar solo se ve si NO hay opciones
         continueButton.gameObject.SetActive(!showChoices);
 
         for (int i = 0; i < choiceButtons.Length; i++)
@@ -101,11 +132,40 @@ public class DialogueManager : MonoBehaviour
             if (!active) continue;
 
             DialogueChoice choice = line.choices[i];
-            choiceButtons[i].GetComponentInChildren<TMP_Text>().text = choice.text;
+
+            string label = choice.text;
+            if (choice.isSkillCheck)
+                label += $" ({SkillRules.GetDifficultyName(choice.difficulty)})";
+
+            choiceButtons[i].GetComponentInChildren<TMP_Text>().text = label;
+
+            SetIcon(i, choice);
 
             choiceButtons[i].onClick.RemoveAllListeners();
             choiceButtons[i].onClick.AddListener(() => Choose(choice));
         }
+    }
+
+    private void SetIcon(int i, DialogueChoice choice)
+    {
+        if (choiceIcons == null || i >= choiceIcons.Length || choiceIcons[i] == null) return;
+
+        // Solo las tiradas con una aptitud elegida muestran icono
+        if (!choice.isSkillCheck || choice.skill == Skill.None)
+        {
+            choiceIcons[i].gameObject.SetActive(false);
+            return;
+        }
+
+        int s = (int)choice.skill - 1; // Social = 0, Physical = 1, Knowledge = 2
+        float pending = SkillModifiers.Peek(choice.skill);
+
+        Sprite[] set = pending > 0f ? skillIcons.bonus
+                     : pending < 0f ? skillIcons.penalty
+                     : skillIcons.normal;
+
+        choiceIcons[i].sprite = (set != null && s < set.Length) ? set[s] : null;
+        choiceIcons[i].gameObject.SetActive(choiceIcons[i].sprite != null);
     }
 
     private void EndDialogue()
