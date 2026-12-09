@@ -31,6 +31,7 @@ public class DialogueManager : MonoBehaviour
 
     private DialogueData current;
     private int index;
+    public bool IsActive => current != null;
 
     private void Awake()
     {
@@ -78,12 +79,17 @@ public class DialogueManager : MonoBehaviour
             bool success = roll < chance;
             target = success ? choice.successLineIndex : choice.failLineIndex;
 
+            ApplyFlags(success ? choice.flagsOnSuccess : choice.flagsOnFail, null);
+
             Debug.Log($"Tirada ({choice.skill}, {choice.difficulty}): base {baseChance} + modificador {pending} = {chance}%. Sale {roll:F1} → {(success ? "ACIERTO" : "FALLO")}");
         }
         else
         {
             target = choice.nextLineIndex;
         }
+
+        // Banderas de la opción (valen para opciones normales y tiradas)
+        ApplyFlags(choice.flagsToSet, choice.flagsToClear);
 
         ApplyModifier(Skill.Social, choice.socialBonus, choice.socialPenalty);
         ApplyModifier(Skill.Physical, choice.physicalBonus, choice.physicalPenalty);
@@ -96,6 +102,15 @@ public class DialogueManager : MonoBehaviour
     {
         if (bonus) SkillModifiers.Add(skill, SkillRules.ModifierAmount);
         if (penalty) SkillModifiers.Add(skill, -SkillRules.ModifierAmount);
+    }
+
+    private void ApplyFlags(string[] toSet, string[] toClear)
+    {
+        if (toSet != null)
+            foreach (string f in toSet) GameFlags.Set(f);
+
+        if (toClear != null)
+            foreach (string f in toClear) GameFlags.Clear(f);
     }
 
     private void GoToLine(int newIndex)
@@ -113,6 +128,8 @@ public class DialogueManager : MonoBehaviour
     private void ShowLine()
     {
         DialogueLine line = current.lines[index];
+
+        ApplyFlags(line.flagsToSet, line.flagsToClear);
 
         nameText.text = line.speakerName;
         bodyText.text = line.text;
@@ -150,7 +167,6 @@ public class DialogueManager : MonoBehaviour
     {
         if (choiceIcons == null || i >= choiceIcons.Length || choiceIcons[i] == null) return;
 
-        // Solo las tiradas con una aptitud elegida muestran icono
         if (!choice.isSkillCheck || choice.skill == Skill.None)
         {
             choiceIcons[i].gameObject.SetActive(false);

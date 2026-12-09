@@ -32,6 +32,16 @@ public class DialogueChoice
     public bool socialPenalty;
     public bool physicalPenalty;
     public bool knowledgePenalty;
+
+    [Header("Banderas al elegir esta opción")]
+    public string[] flagsToSet;
+    public string[] flagsToClear;
+
+    [Header("Banderas solo si aciertas (tiradas)")]
+    public string[] flagsOnSuccess;
+
+    [Header("Banderas solo si fallas (tiradas)")]
+    public string[] flagsOnFail;
 }
 
 [System.Serializable]
@@ -53,6 +63,10 @@ public class DialogueLine
     [Header("Final de rama (opcional)")]
     [Tooltip("Si está marcada, el diálogo termina tras esta línea.")]
     public bool endsDialogue;
+
+    [Header("Banderas al mostrar esta línea (opcional)")]
+    public string[] flagsToSet;
+    public string[] flagsToClear;
 }
 
 [CreateAssetMenu(fileName = "NuevoDialogo", menuName = "Dialogo/Conversacion")]

@@ -33,7 +33,11 @@ MonoBehaviour:
       socialPenalty: 0
       physicalPenalty: 0
       knowledgePenalty: 0
-    - text: (Mentir) No
+      flagsToSet: []
+      flagsToClear: []
+      flagsOnSuccess: []
+      flagsOnFail: []
+    - text: No
       nextLineIndex: 0
       isSkillCheck: 1
       skill: 1
@@ -46,7 +50,13 @@ MonoBehaviour:
       socialPenalty: 0
       physicalPenalty: 0
       knowledgePenalty: 0
+      flagsToSet: []
+      flagsToClear: []
+      flagsOnSuccess: []
+      flagsOnFail: []
     endsDialogue: 0
+    flagsToSet: []
+    flagsToClear: []
   - name: Ciri (1) (Dices la verdad)
     editorNote: Dices la verdad
     speakerName: Ciri
@@ -55,6 +65,8 @@ MonoBehaviour:
     hasChoices: 0
     choices: []
     endsDialogue: 1
+    flagsToSet: []
+    flagsToClear: []
   - name: Ciri (2) (Logras mentir)
     editorNote: Logras mentir
     speakerName: Ciri
@@ -63,6 +75,8 @@ MonoBehaviour:
     hasChoices: 0
     choices: []
     endsDialogue: 1
+    flagsToSet: []
+    flagsToClear: []
   - name: Ciri (3) (No logras mentir)
     editorNote: No logras mentir
     speakerName: Ciri
@@ -71,3 +85,5 @@ MonoBehaviour:
     hasChoices: 0
     choices: []
     endsDialogue: 1
+    flagsToSet: []
+    flagsToClear: []
