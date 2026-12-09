@@ -33,6 +33,8 @@ public class DialogueManager : MonoBehaviour
     private int index;
     public bool IsActive => current != null;
 
+    public static event System.Action<bool> OnDialogueStateChanged;
+
     private void Awake()
     {
         SkillModifiers.ResetAll();
@@ -41,6 +43,7 @@ public class DialogueManager : MonoBehaviour
     public void StartTestDialogue()
     {
         StartDialogue(testDialogue);
+
     }
 
     public void StartDialogue(DialogueData data)
@@ -50,6 +53,7 @@ public class DialogueManager : MonoBehaviour
         current = data;
         index = 0;
         panel.SetActive(true);
+        OnDialogueStateChanged?.Invoke(true);
         ShowLine();
     }
 
@@ -188,5 +192,6 @@ public class DialogueManager : MonoBehaviour
     {
         panel.SetActive(false);
         current = null;
+        OnDialogueStateChanged?.Invoke(false);
     }
 }

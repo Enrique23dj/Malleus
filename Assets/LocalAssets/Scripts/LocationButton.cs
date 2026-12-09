@@ -39,6 +39,9 @@ public class LocationEvent
 [RequireComponent(typeof(Button))]
 public class LocationButton : MonoBehaviour
 {
+
+    private Button button;
+
     [SerializeField] private DialogueManager dialogueManager;
 
     [Tooltip("En orden de prioridad: se lanza el PRIMERO que cumpla sus condiciones")]
@@ -52,18 +55,29 @@ public class LocationButton : MonoBehaviour
 
     private void Awake()
     {
-        GetComponent<Button>().onClick.AddListener(OnClick);
+        button = GetComponent<Button>();
+        button.onClick.AddListener(OnClick);
     }
 
     private void OnEnable()
     {
         GameFlags.OnChanged += RefreshAlert;
+        DialogueManager.OnDialogueStateChanged += OnDialogueStateChanged;
+
+        button.interactable = !dialogueManager.IsActive;
         RefreshAlert();
     }
 
     private void OnDisable()
     {
         GameFlags.OnChanged -= RefreshAlert;
+        DialogueManager.OnDialogueStateChanged -= OnDialogueStateChanged;
+    }
+
+    private void OnDialogueStateChanged(bool active)
+    {
+        button.interactable = !active;
+        RefreshAlert();
     }
 
     private void OnClick()
@@ -95,6 +109,6 @@ public class LocationButton : MonoBehaviour
     private void RefreshAlert()
     {
         if (alertIcon != null)
-            alertIcon.SetActive(FindAvailableEvent() != null);
+            alertIcon.SetActive(!dialogueManager.IsActive && FindAvailableEvent() != null);
     }
 }
