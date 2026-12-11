@@ -20,16 +20,7 @@ MonoBehaviour:
     text: "Que buen d\xEDa hace"
     hasChoices: 0
     choices: []
-    endsDialogue: 0
-    flagsToSet: []
-    flagsToClear: []
-  - name: Josh (1)
-    editorNote: 
-    speakerName: Josh
-    portrait: {fileID: 0}
-    text: "Que buen d\xEDa hace"
-    hasChoices: 0
-    choices: []
-    endsDialogue: 0
-    flagsToSet: []
+    endsDialogue: 1
+    flagsToSet:
+    - Josh
     flagsToClear: []
